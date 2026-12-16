@@ -1,74 +1,114 @@
-$(document).ready(function() {
 
-    const printButton = document.getElementById("print-button")
-    printButton.addEventListener("click", print)
+document.addEventListener('DOMContentLoaded', function () {
+
+    const printButton = document.getElementById("print-button");
+
+    if (!printButton) {
+        return;
+    }
+
+    printButton.addEventListener("click", print);
 
     // required because using just "window.print()" in the above event listener causes it to fire on page load
-    function print(){
-        window.print()
+    function print() {
+        window.print();
     }
 
-    function beforePrintCall(){
-        printButton.removeEventListener("click", print)
-        if($('.no-details').length > 0){
+    function beforePrintCall() {
+        printButton.removeEventListener("click", print);
+
+        const noDetails = document.querySelectorAll('.no-details');
+
+        if (noDetails.length > 0) {
+
             // store current focussed element to return focus to later
-            var fe = document.activeElement;
-            // store scroll position
-            var scrollPos = window.pageYOffset;
-            $('details').not('.open').each(function(){
-                $(this).find('summary').trigger('click');
+            const focusedElement = document.activeElement;
+
+            // Store scroll position
+            const scrollPos = window.pageYOffset;
+
+            // Open details elements that are not marked with the open class
+            document.querySelectorAll('details:not(.open)').forEach(function (detail) {
+                detail.open = true;
             });
+
             // blur focus off current element in case original cannot take focus back
-            $(document.activeElement).blur();
+            document.activeElement.blur();
             // return focus if possible
-            $(fe).focus();
+            focusedElement.focus();
             // return to scroll pos
-            window.scrollTo(0,scrollPos);
+            window.scrollTo(0, scrollPos);
+
         } else {
-            $('details').attr("open","open");
+
+            // Open all details elements for printing
+            document.querySelectorAll('details').forEach(function (detail) {
+                detail.open = true;
+            });
         }
     }
 
-    function afterPrintCall(){
-        if($('.no-details').length > 0){
+    function afterPrintCall() {
+
+        const noDetails = document.querySelectorAll('.no-details');
+
+        if (noDetails.length > 0) {
+
             // store current focussed element to return focus to later
-            var fe = document.activeElement;
-            // store scroll position
-            var scrollPos = window.pageYOffset;
-            $('details').each(function(){
-                $(this).find('summary').trigger('click');
+            const focusedElement = document.activeElement;
+
+            // Store scroll position
+            const scrollPos = window.pageYOffset;
+
+            // Restore details elements to their original state
+            document.querySelectorAll('details').forEach(function (detail) {
+                detail.open = false;
             });
+
             // blur focus off current element in case original cannot take focus back
-            $(document.activeElement).blur();
-            // return focus if possible
-            $(fe).focus();
-            // return to scroll pos
-            window.scrollTo(0,scrollPos);
+            document.activeElement.blur();
+            focusedElement.focus();
+            window.scrollTo(0, scrollPos);
+
         } else {
-            $('details').removeAttr("open");
+
+            // Close all details elements
+            document.querySelectorAll('details').forEach(function (detail) {
+                detail.open = false;
+            });
         }
-        printButton.addEventListener("click", print)
+
+        printButton.addEventListener("click", print);
     }
 
-    //Chrome
-    if(typeof window.matchMedia != 'undefined'){
-        mediaQueryList = window.matchMedia('print');
-        mediaQueryList.addListener(function(mql) {
-            if (mql.matches) {
-                beforePrintCall();
-            }
-            if (!mql.matches) {
-                afterPrintCall();
-            }
-        });
+    function handlePrintMediaChange(mql) {
+        if (mql.matches) {
+            beforePrintCall();
+        } else {
+            afterPrintCall();
+        }
     }
 
-    //Firefox and IE (above does not work)
-    window.onbeforeprint = function(){
+    // Chrome and other browsers supporting matchMedia
+    if (typeof window.matchMedia !== 'undefined') {
+
+        const mediaQueryList = window.matchMedia('print');
+
+        if (mediaQueryList.addEventListener) {
+            mediaQueryList.addEventListener('change', handlePrintMediaChange);
+        } else {
+            // Older browser compatibility
+            mediaQueryList.addListener(handlePrintMediaChange);
+        }
+    }
+
+    // Firefox and IE print events
+    window.onbeforeprint = function () {
         beforePrintCall();
-    }
-    window.onafterprint = function(){
+    };
+
+    window.onafterprint = function () {
         afterPrintCall();
-    }
+    };
 
 });
