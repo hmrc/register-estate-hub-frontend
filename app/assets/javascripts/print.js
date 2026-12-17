@@ -3,16 +3,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const printButton = document.getElementById("print-button");
 
-    if (!printButton) {
-        return;
-    }
-
-    printButton.addEventListener("click", print);
-
-    // required because using just "window.print()" in the above event listener causes it to fire on page load
-    function print() {
-        window.print();
-    }
+    if (printButton) {
+      printButton.addEventListener("click", function() {
+              // required because using just "window.print()" in the above event listener causes it to fire on page load
+              window.print();
+          }
+      )
+      }
 
     function beforePrintCall() {
         printButton.removeEventListener("click", print);
