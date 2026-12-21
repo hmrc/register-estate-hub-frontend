@@ -2,8 +2,8 @@ import sbt.*
 
 object AppDependencies {
 
-  val boostrapVersion = "10.9.0"
-  val mongoVersion    = "2.14.0"
+  val boostrapVersion = "10.10.0"
+  val mongoVersion    = "2.15.0"
 
   private lazy val compile = Seq(
     "uk.gov.hmrc.mongo" %% "hmrc-mongo-play-30"                    % mongoVersion,
